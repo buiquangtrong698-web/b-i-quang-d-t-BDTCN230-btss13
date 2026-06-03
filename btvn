@@ -1,0 +1,188 @@
+parking_list = []
+
+while True:
+    choice = input("""
+    ======== SMART PARKING SYSTEM ========
+    1. Check-in xe
+    2. Danh sách xe trong bãi
+    3. Tìm kiếm xe
+    4. Check-out xe
+    5. Thoát chương trình
+    ======================================
+""")
+
+    match choice:
+        case "1":
+            new_car = {}
+
+            if len(parking_list) == 0:
+                new_car["id"] = 101
+            else:
+                new_car["id"] = parking_list[-1]["id"] + 1
+
+            while True:
+                plate = input("Nhập biển số xe: ")
+
+                if plate == "":
+                    print("ERR-01: Biển số không được để trống")
+                    continue
+
+                flag_duplicate = False
+
+                for car in parking_list:
+                    if car["plate"] == plate:
+                        flag_duplicate = True
+                        break
+
+                if flag_duplicate:
+                    print("ERR-02: Biển số đã tồn tại")
+                    continue
+
+                new_car["plate"] = plate
+                break
+
+            while True:
+                vehicle_type = input(
+                    "Nhập loại xe (1-Xe máy | 2-Ô tô): "
+                )
+
+                if vehicle_type not in ["1", "2"]:
+                    print("ERR-03: Chỉ được nhập 1 hoặc 2")
+                    continue
+
+                if vehicle_type == "1":
+                    new_car["type"] = "Xe máy"
+                else:
+                    new_car["type"] = "Ô tô"
+
+                break
+
+            while True:
+                entry_time = input("Nhập giờ vào: ")
+
+                if entry_time == "":
+                    print("ERR-05: Giờ vào không được để trống")
+                    continue
+
+                if not entry_time.isdigit():
+                    print("ERR-05: Giờ vào phải là số")
+                    continue
+
+                new_car["entry_time"] = int(entry_time)
+                break
+
+            parking_list.append(new_car)
+
+            print(
+                f"Check-in thành công! ID: {new_car['id']}"
+            )
+
+        case "2":
+
+            if len(parking_list) == 0:
+                print("ERR-06: Bãi xe đang trống")
+
+            else:
+                print("\nDANH SÁCH XE TRONG BÃI")
+                print("-" * 50)
+
+                print(f"{'ID':<5}" f"{'BIỂN SỐ':<15}"f"{'LOẠI XE':<10}" f"{'GIỜ VÀO'}" )
+
+                print("-" * 50)
+
+                for car in parking_list:
+                    print("{car['id']:<5}"f"{car['plate']:<15}"  f"{car['type']:<10}" f"{car['entry_time']}" )
+
+        case "3":
+
+            plate_find = input(
+                "Nhập biển số cần tìm: "
+            )
+
+            flag_car = False
+
+            for car in parking_list:
+
+                if car["plate"] == plate_find:
+                    print("\nTHÔNG TIN XE")
+                    print(car)
+
+                    flag_car = True
+                    break
+
+            if not flag_car:
+                print("ERR-04: Không tìm thấy xe")
+
+        # CHECK-OUT
+        case "4":
+
+            plate_find = input(
+                "Nhập biển số cần check-out: "
+            )
+
+            flag_car = False
+
+            for index, car in enumerate(parking_list):
+
+                if car["plate"] == plate_find:
+
+                    flag_car = True
+
+                    while True:
+
+                        exit_time = input(
+                            "Nhập giờ ra: "
+                        )
+
+                        if exit_time == "":
+                            print(
+                                "ERR-05: Không được để trống"
+                            )
+                            continue
+
+                        if not exit_time.isdigit():
+                            print(
+                                "ERR-05: Giờ ra phải là số"
+                            )
+                            continue
+
+                        exit_time = int(exit_time)
+
+                        if exit_time < car["entry_time"]:
+                            print("ERR-07: Giờ ra phải lớn hơn hoặc bằng giờ vào" )
+                            continue
+
+                        break
+
+                    total_hours = ( exit_time - car["entry_time"])
+
+                    if car["type"] == "Xe máy":
+                        fee = total_hours * 5000
+                    else:
+                        fee = total_hours * 20000
+
+                    print("\n===== HÓA ĐƠN =====")
+                    print(f"ID: {car['id']}")
+                    print(f"Biển số: {car['plate']}")
+                    print(f"Loại xe: {car['type']}")
+                    print(f"Giờ vào: {car['entry_time']}")
+                    print(f"Giờ ra: {exit_time}")
+                    print(f"Số giờ gửi: {total_hours}")
+                    print(f"Tổng phí: {fee:,} VNĐ")
+
+                    parking_list.pop(index)
+
+                    print("\nCheck-out thành công!")
+
+                    break
+
+            if not flag_car:
+                print("ERR-04: Không tìm thấy xe")
+
+        # THOÁT
+        case "5":
+            print("Thoát chương trình")
+            break
+
+        case _:
+            print("Lựa chọn không hợp lệ")
